@@ -2,7 +2,7 @@
 
 ## Visão geral
 
-- 
+- Robô autônomo para transporte de pequenos objetos, controlado por uma Raspberry Pi 5, que utiliza visão computacional e GPS para navegação. Possuirá integração com um aplicativo móvel, permitindo solicitar entregas e acompanhar seu andamento.
 
 ## Projeto de hardware
 - [Descrição do projeto de hardware](projeto_de_hardware/Descricao-projeto-hardware.md)
