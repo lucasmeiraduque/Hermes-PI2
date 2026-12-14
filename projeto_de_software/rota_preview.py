@@ -17,7 +17,8 @@ import cv2
 import numpy as np
 
 from hermes_nav import Planejador
-from hermes_visao import DEFAULT_WEIGHTS, Segmentador, alvo_central
+from hermes_visao import DEFAULT_WEIGHTS, Segmentador, VisaoComObstaculos, alvo_central
+from hermes_obstaculos import desenhar_obstaculos
 
 ROOT = Path(__file__).resolve().parent
 WINDOW = "Hermes - replay de rota"
@@ -94,7 +95,7 @@ def _compor(frame: np.ndarray | None, mapa: np.ndarray, titulo: str, status: str
     return shown
 
 
-def _sobrepor(frame: np.ndarray, labels: np.ndarray, alvo_x: float | None = None) -> np.ndarray:
+def _sobrepor(frame: np.ndarray, labels: np.ndarray, alvo_x: float | None = None, obstaculos=()) -> np.ndarray:
     """Aplica mascaras e a linha amarela de centralidade."""
     out = frame.copy()
     color = np.zeros_like(out)
@@ -107,7 +108,7 @@ def _sobrepor(frame: np.ndarray, labels: np.ndarray, alvo_x: float | None = None
         cv2.line(out, (x, int(out.shape[0] * .68)), (x, out.shape[0] - 1), (0, 255, 255), 4)
         cv2.putText(out, "DIRECAO", (max(4, x - 30), int(out.shape[0] * .66)),
                     cv2.FONT_HERSHEY_SIMPLEX, .5, (0, 255, 255), 2)
-    return out
+    return desenhar_obstaculos(out, obstaculos)
 
 
 def _instrucao(passo, proximo: int, primeiro: bool) -> str:
@@ -121,7 +122,7 @@ def _instrucao(passo, proximo: int, primeiro: bool) -> str:
 
 def _inferir(segmenter, image: np.ndarray, timestamp: float):
     seen = segmenter.predict(image, timestamp)
-    return seen.labels, alvo_central(seen)
+    return seen, alvo_central(seen)
 
 
 def main(argv=None):
@@ -132,6 +133,7 @@ def main(argv=None):
     parser.add_argument("--grafo", type=Path, default=ROOT / "dados" / "hermes_grafo.json")
     parser.add_argument("--weights", type=Path, default=DEFAULT_WEIGHTS)
     parser.add_argument("--device", default="cpu")
+    parser.add_argument("--somente-superficies", action="store_true", help="usa apenas o modelo João original")
     parser.add_argument("--velocidade-mps", type=float, default=1.0, help="velocidade dos trechos sem video")
     args = parser.parse_args(argv)
     if args.velocidade_mps <= 0:
@@ -142,7 +144,7 @@ def main(argv=None):
     planner = Planejador.de_arquivo(args.grafo)
     route = planner.rota(args.origem, args.destino)
     nodes = route.nos
-    segmenter = Segmentador(args.weights, args.device)
+    segmenter = (Segmentador if args.somente_superficies else VisaoComObstaculos)(args.weights, args.device)
     executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="rota-visao")
     cv2.namedWindow(WINDOW, cv2.WINDOW_NORMAL)
     paused = False
@@ -167,6 +169,7 @@ def main(argv=None):
             next_frame_at = time.monotonic()
             frame = None
             latest = None
+            inference_error = None
             future: Future | None = None
             end_of_video = False
             while True:
@@ -174,8 +177,10 @@ def main(argv=None):
                 if future is not None and future.done():
                     try:
                         latest = future.result()
-                    except Exception:
+                        inference_error = None
+                    except Exception as exc:
                         latest = None
+                        inference_error = str(exc)
                     future = None
                 if capture is not None and not paused and not end_of_video and now >= next_frame_at:
                     ok, frame = capture.read()
@@ -186,7 +191,8 @@ def main(argv=None):
                         if next_frame_at < now - 0.25:
                             next_frame_at = now
                         if future is None:
-                            future = executor.submit(_inferir, segmenter, frame.copy(), time.monotonic() - started)
+                            video_time = max(0., (capture.get(cv2.CAP_PROP_POS_FRAMES) - 1) / fps)
+                            future = executor.submit(_inferir, segmenter, frame.copy(), video_time)
                 if capture is not None and end_of_video:
                     break
                 if capture is None:
@@ -198,10 +204,13 @@ def main(argv=None):
                     shown = _compor(blank, mapa, f"NO {a} -> NO {b}", status, instrucao, paused)
                 else:
                     view = frame
-                    if view is not None and latest is not None:
-                        labels, target = latest
-                        view = _sobrepor(view, labels, target)
+                    video_time = max(0., (capture.get(cv2.CAP_PROP_POS_FRAMES) - 1) / fps)
+                    if view is not None and latest is not None and abs(video_time - latest[0].timestamp_s) <= .75:
+                        seen, target = latest
+                        view = _sobrepor(view, seen.labels, target, seen.obstaculos)
                     status = f"ARESTA {a} -> {b} | VIDEO: {video.name}{' (SENTIDO INVERSO)' if inverso else ''}"
+                    if inference_error:
+                        status = f"ERRO DE INFERENCIA: {inference_error}"
                     shown = _compor(view, mapa, f"NO {a} -> NO {b}", status, instrucao, paused)
                 cv2.imshow(WINDOW, shown)
                 delay = 20

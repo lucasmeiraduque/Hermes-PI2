@@ -20,14 +20,14 @@ from camera_stream import CameraStream
 from coordenador import Coordenador, Posicao
 from gps_serial import GPSFix, SerialGPS
 from hermes_nav import Planejador
-from hermes_visao import DEFAULT_WEIGHTS, Superficies, Segmentador
+from hermes_visao import DEFAULT_WEIGHTS, Segmentador, VisaoComObstaculos
 from rota_preview import _compor, _inferir, _mapa, _sobrepor
 
 ROOT = Path(__file__).resolve().parent
 WINDOW = "Hermes - camera e GPS ao vivo"
 
 
-def _registro(decisao, fix: GPSFix | None, timestamp: float) -> dict:
+def _registro(decisao, fix: GPSFix | None, timestamp: float, seen=None) -> dict:
     return {
         "timestamp_s": timestamp,
         "gps": None if fix is None else {"lat": fix.lat, "lon": fix.lon,
@@ -38,6 +38,10 @@ def _registro(decisao, fix: GPSFix | None, timestamp: float) -> dict:
         "motivo": None if decisao is None else decisao.motivo,
         "aresta": None if decisao is None else decisao.aresta,
         "alvo_x": None if decisao is None else decisao.alvo_x,
+        "obstaculos": [] if seen is None else [
+            {"box": item.box, "confidence": item.confidence, "source": item.source,
+             "original_name": item.original_name, "polygon": item.polygon}
+            for item in seen.obstaculos],
     }
 
 
@@ -51,6 +55,7 @@ def main(argv=None):
     parser.add_argument("--grafo", type=Path, default=ROOT / "dados" / "hermes_grafo.json")
     parser.add_argument("--weights", type=Path, default=DEFAULT_WEIGHTS)
     parser.add_argument("--device", default="cpu")
+    parser.add_argument("--somente-superficies", action="store_true", help="usa apenas o modelo João original")
     parser.add_argument("--width", type=int)
     parser.add_argument("--height", type=int)
     parser.add_argument("--output", type=Path, help="JSONL opcional para auditoria")
@@ -61,7 +66,7 @@ def main(argv=None):
     coordinator = Coordenador(planner, route)
     camera = CameraStream(args.camera, args.width, args.height)
     gps = SerialGPS(args.gps_port, args.gps_baudrate) if args.gps_port else None
-    segmenter = Segmentador(args.weights, args.device)
+    segmenter = (Segmentador if args.somente_superficies else VisaoComObstaculos)(args.weights, args.device)
     executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="camera-visao")
     output = args.output.open("w", encoding="utf-8") if args.output else None
     future: Future | None = None
@@ -79,15 +84,14 @@ def main(argv=None):
             frame_timestamp, frame = packet
             if future is not None and future.done():
                 try:
-                    result_timestamp, labels, target = future.result()
-                    latest = (labels, target)
+                    seen, target = future.result()
+                    latest = (seen, target)
                     fix = gps.latest if gps is not None else None
                     if fix is not None:
-                        seen = Superficies(labels, result_timestamp)
                         pos = Posicao(fix.lat, fix.lon, fix.precisao_m, fix.timestamp_s)
                         decision = coordinator.atualizar(pos, seen)
                         if output:
-                            output.write(json.dumps(_registro(decision, fix, frame_timestamp), ensure_ascii=False) + "\n")
+                            output.write(json.dumps(_registro(decision, fix, seen.timestamp_s, seen), ensure_ascii=False) + "\n")
                             output.flush()
                 except Exception as exc:
                     decision = None
@@ -100,9 +104,9 @@ def main(argv=None):
                 future = executor.submit(_inferir, segmenter, frame.copy(), frame_timestamp)
 
             view = frame
-            if latest is not None:
-                labels, target = latest
-                view = _sobrepor(view, labels, target)
+            if latest is not None and abs(frame_timestamp - latest[0].timestamp_s) <= .75:
+                seen, target = latest
+                view = _sobrepor(view, seen.labels, target, seen.obstaculos)
             fix = gps.latest if gps is not None else None
             if gps is None:
                 status = "GPS NAO CONFIGURADO - use --gps-port"

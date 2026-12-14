@@ -18,7 +18,7 @@ import cv2
 
 from coordenador import Coordenador, Posicao
 from hermes_nav import Planejador
-from hermes_visao import DEFAULT_WEIGHTS, Segmentador
+from hermes_visao import DEFAULT_WEIGHTS, Segmentador, VisaoComObstaculos
 
 ROOT = Path(__file__).resolve().parent
 
@@ -64,6 +64,7 @@ def main(argv=None):
     parser.add_argument("--grafo", type=Path, default=ROOT / "dados" / "hermes_grafo.json")
     parser.add_argument("--weights", type=Path, default=DEFAULT_WEIGHTS)
     parser.add_argument("--device", default="cpu")
+    parser.add_argument("--somente-superficies", action="store_true", help="usa apenas o modelo João original")
     parser.add_argument("--output", type=Path, help="JSON Lines opcional de decisões")
     args = parser.parse_args(argv)
     if args.video and not args.gps_csv:
@@ -71,7 +72,7 @@ def main(argv=None):
     if args.image and any(v is None for v in (args.lat, args.lon, args.precisao)):
         parser.error("--image exige --lat, --lon e --precisao")
     planner = Planejador.de_arquivo(args.grafo)
-    segmenter = Segmentador(args.weights, args.device)
+    segmenter = (Segmentador if args.somente_superficies else VisaoComObstaculos)(args.weights, args.device)
     coordinator = None
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -90,7 +91,10 @@ def main(argv=None):
                       "distancia_aresta_m": decision.distancia_aresta_m,
                       "distancia_proximo_no_m": decision.distancia_proximo_no_m,
                       "margem_localizacao_m": decision.margem_localizacao_m,
-                      "alvo_x": decision.alvo_x}
+                      "alvo_x": decision.alvo_x,
+                      "obstaculos": [{"box": item.box, "confidence": item.confidence,
+                                      "source": item.source, "original_name": item.original_name,
+                                      "polygon": item.polygon} for item in seen.obstaculos]}
             line = json.dumps(record, ensure_ascii=False)
             print(line)
             if output:

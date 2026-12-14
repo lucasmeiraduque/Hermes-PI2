@@ -16,6 +16,7 @@ DEFAULT_WEIGHTS = Path(__file__).resolve().parent / "models" / "surface_yolo11s_
 class Superficies:
     labels: np.ndarray  # 0 desconhecido; 1 calçada, 2 via, 3 faixa, 4 rampa
     timestamp_s: float
+    obstaculos: tuple = ()  # detecções separadas; labels de João permanecem intactos
 
 
 class Segmentador:
@@ -47,6 +48,21 @@ class Segmentador:
                 active = (pixels > .5) & (value > confidence)
                 labels[active], confidence[active] = class_id + 1, value
         return Superficies(labels, timestamp_s)
+
+
+class VisaoComObstaculos:
+    """Combina João com o detector de obstáculos sem modificar suas máscaras."""
+
+    def __init__(self, weights: Path = DEFAULT_WEIGHTS, device: str = 'cpu', *,
+                 segmentador=None, detector=None):
+        from hermes_obstaculos import DetectorObstaculos
+        self.segmentador = segmentador if segmentador is not None else Segmentador(weights, device)
+        self.detector = detector if detector is not None else DetectorObstaculos(device)
+
+    def predict(self, frame_bgr: np.ndarray, timestamp_s: float) -> Superficies:
+        superficies = self.segmentador.predict(frame_bgr, timestamp_s)
+        return Superficies(superficies.labels, superficies.timestamp_s,
+                           tuple(self.detector.predict(frame_bgr)))
 
 
 def alvo_central(superficies: Superficies, permitted: tuple[str, ...] = ("sidewalk", "crosswalk", "ramp")) -> float | None:

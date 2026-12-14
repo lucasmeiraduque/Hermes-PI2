@@ -16,7 +16,8 @@ import numpy as np
 
 from coordenador import Coordenador, Posicao
 from hermes_nav import Planejador
-from hermes_visao import DEFAULT_WEIGHTS, Segmentador
+from hermes_visao import DEFAULT_WEIGHTS, Segmentador, VisaoComObstaculos
+from hermes_obstaculos import desenhar_obstaculos
 
 ROOT = Path(__file__).resolve().parent
 COLORS = {1: (90, 220, 70), 2: (255, 120, 80), 3: (40, 220, 250), 4: (200, 80, 250)}
@@ -35,6 +36,7 @@ def draw(frame, result, video_s, paused):
         if decision.alvo_x is not None:
             x = int(decision.alvo_x * (shown.shape[1] - 1))
             cv2.line(shown, (x, int(shown.shape[0] * .7)), (x, shown.shape[0] - 1), (0, 255, 255), 3)
+        shown = desenhar_obstaculos(shown, seen.obstaculos)
         edge = decision.aresta or ("?", "?")
         status = f"{decision.acao} | aresta {edge[0]} > {edge[1]} | x={decision.alvo_x if decision.alvo_x is not None else '-'}"
     else:
@@ -56,6 +58,7 @@ def main(argv=None):
     parser.add_argument("--precisao", type=float, default=1.)
     parser.add_argument("--destino", default="28")
     parser.add_argument("--device", default="cpu")
+    parser.add_argument("--somente-superficies", action="store_true", help="usa apenas o modelo João original")
     parser.add_argument("--grafo", type=Path, default=ROOT / "dados" / "hermes_grafo.json")
     parser.add_argument("--weights", type=Path, default=DEFAULT_WEIGHTS)
     args = parser.parse_args(argv)
@@ -69,7 +72,7 @@ def main(argv=None):
     planner = Planejador.de_arquivo(args.grafo)
     route = planner.rota_de_gps(args.lat, args.lon, args.destino)
     coordinator = Coordenador(planner, route)
-    segmenter = Segmentador(args.weights, args.device)
+    segmenter = (Segmentador if args.somente_superficies else VisaoComObstaculos)(args.weights, args.device)
     executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="visao-demo")
     future = None
     latest = None
