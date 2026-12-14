@@ -117,8 +117,33 @@ do nó 1 ao nó 11:
 O mapa mostra a rota em verde, o nó atual em amarelo e o próximo em laranja.
 A tecla **espaço** pausa/continua e **Q** encerra. `--velocidade-mps` controla
 apenas a espera dos trechos sem vídeo (padrão: 1 m/s). A reprodução respeita o
-FPS do arquivo; a inferência é assíncrona e usa, por padrão, um quadro a cada
-três (`--infer-stride 3`) para não travar a câmera.
+FPS do arquivo; a inferência é assíncrona para não travar o vídeo.
+
+### Câmera externa e GPS real
+
+Esta branch adiciona uma entrada ao vivo. Instale `pyserial` pelo
+`requirements.txt`, conecte uma câmera USB e um GPS com saída NMEA (GGA/RMC),
+e confira a porta serial no sistema operacional. Exemplo no Windows:
+
+```powershell
+.\.venv312\Scripts\python.exe ao_vivo.py `
+  --camera 0 `
+  --gps-port COM3 `
+  --gps-baudrate 9600 `
+  --origem 1 --destino 11 `
+  --device 0 `
+  --output results\ao_vivo.jsonl
+```
+
+`--camera` aceita `0`, `1`, um caminho de vídeo ou uma URL RTSP. `--width` e
+`--height` podem solicitar a resolução da câmera. Sem fix, ou com fix antigo
+ou impreciso, o coordenador mantém a decisão de segurança (`PARAR`) e a
+interface informa o motivo. A tecla **C** confirma manualmente um vértice
+quando a decisão for `CONFIRMAR_NO`; **Q** encerra.
+
+O programa usa `time.monotonic()` para sincronizar quadro, inferência e fix
+GPS. O arquivo JSONL registra posição, precisão, aresta e decisão para
+auditoria. Nenhuma decisão é enviada a motores ou atuadores nesta branch.
 
 ## Próximas medições de campo
 
