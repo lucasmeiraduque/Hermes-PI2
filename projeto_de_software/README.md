@@ -21,6 +21,9 @@ representa uma sugestão visual de trajetória, **não aciona motores**.
   `REPLANEJAR` ou `CONCLUIDO`.
 - `replay.py`: executa uma foto ou quadros de vídeo amostrados nos instantes de
   um CSV GPS, imprimindo uma decisão por quadro.
+- `preview.py`: mostra um vídeo local em velocidade normal com máscaras
+  coloridas atualizadas em paralelo; abre pausado para inspecionar o primeiro
+  quadro. Usa GPS simulado informado na linha de comando.
 
 ## Regras da primeira versão
 
@@ -78,6 +81,20 @@ Na máquina com CUDA, `--device 0` usa a GPU se o PyTorch instalado a suportar.
 O teste em vídeo desta entrega usou uma posição GPS fictícia em um único
 instante para conferir leitura, inferência e saída; não é uma avaliação de
 localização do percurso. O desempenho na Raspberry Pi 5 ainda será medido.
+
+Para inspecionar visualmente um vídeo no computador:
+
+```powershell
+.\.venv312\Scripts\python.exe preview.py --video C:\caminho\percurso.mp4 `
+  --lat -19.85845688 --lon -43.91843626 --precisao 1 `
+  --destino 28 --device 0
+```
+
+Teclas: **espaço** reproduz/pausa, **A/D** volta/avança cinco segundos,
+**Q** fecha. A barra superior identifica o GPS simulado. Se a inferência
+atrasar mais de 0,75 s do vídeo, as máscaras antigas são ocultadas. As cores
+são verde (calçada), azul (via), amarelo (faixa) e roxo (rampa). O áudio não é
+reproduzido nesse visualizador.
 
 ## Próximas medições de campo
 
