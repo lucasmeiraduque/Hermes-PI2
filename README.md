@@ -17,4 +17,7 @@
 
 ## Projeto de software
 
--
+- [Primeira integração de navegação e visão](projeto_de_software/README.md):
+  planejamento por grafo, segmentação de calçada/faixa/rampa e reprodução
+  offline com GPS e fotos ou vídeos. Esta etapa registra decisões e não aciona
+  os motores.

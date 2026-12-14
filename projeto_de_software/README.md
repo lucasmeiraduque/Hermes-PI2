@@ -1,0 +1,88 @@
+# Primeira integração de navegação e visão
+
+Protótipo offline da rota no campus com o segmentador de superfícies treinado
+com fotos do local. A saída é uma decisão registrada em JSON Lines; `GUIAR`
+representa uma sugestão visual de trajetória, **não aciona motores**.
+
+## Conteúdo
+
+- `hermes_nav/`, `dados/hermes_grafo.json` e `rota.py`: planejador A*/Dijkstra,
+  coordenadas GPS, bloqueio de arestas e replanejamento, trazidos do Hermes-Nav.
+- `models/surface_yolo11s_joao_balanced.pt`: YOLO11s-seg de quatro classes,
+  trazido de `feat/modelo-superficies-joao` do repositório de visão.
+  SHA-256: `85ca619887f835eedf7d85dacf5a3fc512efee881cc861545a7c562a8bc89d2d`.
+- `hermes_visao.py`: inferência de quadros BGR em memória, máscara 0=desconhecido,
+  1=calçada, 2=via, 3=faixa, 4=rampa. Instâncias sobrepostas são atribuídas à
+  de maior confiança. A sugestão horizontal (`alvo_x`, 0–1) busca uma região
+  transitável conectada à parte inferior do quadro e com boa distância visual
+  das bordas.
+- `coordenador.py`: associa o GPS à aresta atual, compara posição e quadro pelo
+  horário, acompanha nós da rota e decide `GUIAR`, `PARAR`, `CONFIRMAR_NO`,
+  `REPLANEJAR` ou `CONCLUIDO`.
+- `replay.py`: executa uma foto ou quadros de vídeo amostrados nos instantes de
+  um CSV GPS, imprimindo uma decisão por quadro.
+
+## Regras da primeira versão
+
+As 41 arestas do grafo representam passagens transitáveis; o tipo individual
+de cada aresta ainda não foi registrado. Até esse levantamento, o planejador
+carrega `sidewalk`, `crosswalk` e `ramp` como superfícies permitidas para cada
+aresta. `road` e área desconhecida nunca entram na sugestão visual.
+
+A tolerância inicial de 15 m do código original foi alterada para **1,5 m**.
+O coordenador usa também 1,5 m para considerar a chegada ao próximo nó, com
+duas amostras GPS consecutivas e precisão informada de até 1,5 m. Para associar
+a posição à aresta da rota, usa margem = `1,5 m + precisão GPS informada + 1 m`
+de reserva provisória para erro do mapa. Se a precisão informada exceder 8 m,
+ou a posição cair fora dessa margem, a decisão é `PARAR`. Os parâmetros são
+provisórios e precisam ser medidos no campus com o receptor escolhido.
+
+O nó 1 e o nó 23 ficam separados por aproximadamente 0,98 m. Arestas de até
+3 m exigem `confirmar_no(id)` antes de avançar, pois a janela de 1,5 m dos nós
+pode se sobrepor. Nós de faixa e nós que têm `referencia` também exigem
+confirmação. No grafo
+atual, nenhuma referência visual foi preenchida. Três observações externas
+consecutivas de bloqueio param o trecho e tentam replanejar. A visão atual não
+fornece observações de obstáculo; a entrada `bloqueio` existe para integrar o
+sensor/detector posteriormente.
+
+Não há calibração câmera–solo ou estimativa de largura livre em metros. Por
+isso, `alvo_x` não é comando de direção e não certifica espaço para o robô.
+Não há controle de motores, reconhecimento de pessoas/veículos/obstáculos,
+detecção de tráfego na faixa nem validação suficiente da classe rampa. O
+resultado é para análise offline e não deve iniciar travessia autônoma.
+
+## Executar no computador
+
+Na pasta `projeto_de_software`:
+
+```powershell
+py -3.12 -m venv .venv312
+.\.venv312\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv312\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv312\Scripts\python.exe rota.py 1 28
+.\.venv312\Scripts\python.exe replay.py --image C:\caminho\foto.jpg `
+  --lat -19.85845688 --lon -43.91843626 --precisao 1 --destino 28 --device cpu
+```
+
+Vídeo com posição amostrada nos mesmos instantes (CSV com colunas
+`timestamp_s,lat,lon,precisao_m`):
+
+```powershell
+.\.venv312\Scripts\python.exe replay.py --video C:\caminho\percurso.mp4 `
+  --gps-csv C:\caminho\gps.csv --destino 28 --device cpu `
+  --output results\decisoes.jsonl
+```
+
+Na máquina com CUDA, `--device 0` usa a GPU se o PyTorch instalado a suportar.
+O teste em vídeo desta entrega usou uma posição GPS fictícia em um único
+instante para conferir leitura, inferência e saída; não é uma avaliação de
+localização do percurso. O desempenho na Raspberry Pi 5 ainda será medido.
+
+## Próximas medições de campo
+
+Classificar cada aresta por superfície real, preencher referências visuais e
+revisar o grafo em campo. Coletar GPS sincronizado aos vídeos e medir erro,
+atraso da câmera, taxa de inferência no Pi e largura real das passagens. A
+calibração da câmera e um detector de obstáculos devem preceder qualquer
+conexão com os motores.

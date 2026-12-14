@@ -1,0 +1,579 @@
+{
+  "meta": {
+    "nome": "Campus São Gabriel — Projeto Hermes",
+    "fonte": "20261203-162915 - Grafo 2 hermed.kml",
+    "versao": 3,
+    "observacao": "v3: nova coleta (40 pontos). Arestas são um rascunho por ordem de coleta, nomes e proximidade; revisar no editor.",
+    "exportado_em": "2026-12-14T17:36:23.664Z"
+  },
+  "nodes": [
+    {
+      "id": 1,
+      "nome": "Entrada EAE",
+      "lat": -19.85845688,
+      "lon": -43.91843626,
+      "tipo": "destino",
+      "referencia": ""
+    },
+    {
+      "id": 2,
+      "nome": "Calcada eae",
+      "lat": -19.85842959,
+      "lon": -43.9184169,
+      "tipo": "acesso_calcada",
+      "referencia": ""
+    },
+    {
+      "id": 3,
+      "nome": "Faixa EAE",
+      "lat": -19.85839058,
+      "lon": -43.91837742,
+      "tipo": "faixa_pedestre",
+      "referencia": ""
+    },
+    {
+      "id": 4,
+      "nome": "Ponto intermediario EAE pscicologia",
+      "lat": -19.85835562,
+      "lon": -43.91836552,
+      "tipo": "intermediario",
+      "referencia": ""
+    },
+    {
+      "id": 5,
+      "nome": "Entrada pscicologia",
+      "lat": -19.85807533,
+      "lon": -43.91857482,
+      "tipo": "destino",
+      "referencia": ""
+    },
+    {
+      "id": 6,
+      "nome": "Entrada pscicologia",
+      "lat": -19.85807609,
+      "lon": -43.91859217,
+      "tipo": "destino",
+      "referencia": ""
+    },
+    {
+      "id": 7,
+      "nome": "Faixa bloco D",
+      "lat": -19.85843182,
+      "lon": -43.91834641,
+      "tipo": "faixa_pedestre",
+      "referencia": ""
+    },
+    {
+      "id": 8,
+      "nome": "Decisão bloco D Bloco E",
+      "lat": -19.85844598,
+      "lon": -43.91833384,
+      "tipo": "decisao",
+      "referencia": ""
+    },
+    {
+      "id": 9,
+      "nome": "Decisão Bloco E estacionamento",
+      "lat": -19.85832423,
+      "lon": -43.91812664,
+      "tipo": "decisao",
+      "referencia": ""
+    },
+    {
+      "id": 10,
+      "nome": "Ponto decisão Estacionamento Bloco D",
+      "lat": -19.858593,
+      "lon": -43.91797132,
+      "tipo": "decisao",
+      "referencia": ""
+    },
+    {
+      "id": 11,
+      "nome": "Calcada estacionamento",
+      "lat": -19.85860113,
+      "lon": -43.91793511,
+      "tipo": "acesso_calcada",
+      "referencia": ""
+    },
+    {
+      "id": 12,
+      "nome": "Bloco D beco 1",
+      "lat": -19.85867351,
+      "lon": -43.91810861,
+      "tipo": "intermediario",
+      "referencia": ""
+    },
+    {
+      "id": 13,
+      "nome": "Beco ponto 2",
+      "lat": -19.85871458,
+      "lon": -43.91821649,
+      "tipo": "decisao",
+      "referencia": ""
+    },
+    {
+      "id": 14,
+      "nome": "Bloco D beco",
+      "lat": -19.85867833,
+      "lon": -43.91834976,
+      "tipo": "decisao",
+      "referencia": ""
+    },
+    {
+      "id": 15,
+      "nome": "Entrada Bloco D",
+      "lat": -19.8585083,
+      "lon": -43.91829117,
+      "tipo": "destino",
+      "referencia": ""
+    },
+    {
+      "id": 16,
+      "nome": "Avião caminho",
+      "lat": -19.85881168,
+      "lon": -43.9184537,
+      "tipo": "decisao",
+      "referencia": ""
+    },
+    {
+      "id": 17,
+      "nome": "Frente avião",
+      "lat": -19.85888666,
+      "lon": -43.9185894,
+      "tipo": "intermediario",
+      "referencia": ""
+    },
+    {
+      "id": 18,
+      "nome": "Faixa avião",
+      "lat": -19.85900736,
+      "lon": -43.91864682,
+      "tipo": "faixa_pedestre",
+      "referencia": ""
+    },
+    {
+      "id": 19,
+      "nome": "Faixa Bloco H",
+      "lat": -19.8589512,
+      "lon": -43.9187251,
+      "tipo": "faixa_pedestre",
+      "referencia": ""
+    },
+    {
+      "id": 20,
+      "nome": "Curva Blovo H faixa",
+      "lat": -19.85890879,
+      "lon": -43.9187272,
+      "tipo": "faixa_pedestre",
+      "referencia": ""
+    },
+    {
+      "id": 21,
+      "nome": "Entrada bloco H",
+      "lat": -19.85880272,
+      "lon": -43.91877917,
+      "tipo": "destino",
+      "referencia": ""
+    },
+    {
+      "id": 22,
+      "nome": "Bloco H para EAE",
+      "lat": -19.85868273,
+      "lon": -43.91858982,
+      "tipo": "decisao",
+      "referencia": ""
+    },
+    {
+      "id": 23,
+      "nome": "Bloco H para EAE",
+      "lat": -19.85846283,
+      "lon": -43.91844322,
+      "tipo": "intermediario",
+      "referencia": ""
+    },
+    {
+      "id": 24,
+      "nome": "Faixa intermediario Bloco H Hangar",
+      "lat": -19.85905132,
+      "lon": -43.91854523,
+      "tipo": "faixa_pedestre",
+      "referencia": ""
+    },
+    {
+      "id": 25,
+      "nome": "Hangar faixa",
+      "lat": -19.85914629,
+      "lon": -43.91848672,
+      "tipo": "faixa_pedestre",
+      "referencia": ""
+    },
+    {
+      "id": 26,
+      "nome": "Hangar intermediarii",
+      "lat": -19.8588709,
+      "lon": -43.91801868,
+      "tipo": "decisao",
+      "referencia": ""
+    },
+    {
+      "id": 27,
+      "nome": "Hangar biblioteca",
+      "lat": -19.85907739,
+      "lon": -43.91789588,
+      "tipo": "decisao",
+      "referencia": ""
+    },
+    {
+      "id": 28,
+      "nome": "Entrada biblioteca",
+      "lat": -19.85909608,
+      "lon": -43.91793502,
+      "tipo": "destino",
+      "referencia": ""
+    },
+    {
+      "id": 29,
+      "nome": "Intermediario biblioteca hangar",
+      "lat": -19.85908032,
+      "lon": -43.91786981,
+      "tipo": "intermediario",
+      "referencia": ""
+    },
+    {
+      "id": 30,
+      "nome": "Hangar avião",
+      "lat": -19.85917734,
+      "lon": -43.91780779,
+      "tipo": "intermediario",
+      "referencia": ""
+    },
+    {
+      "id": 31,
+      "nome": "Laboratorios engenharia",
+      "lat": -19.85913627,
+      "lon": -43.91773771,
+      "tipo": "destino",
+      "referencia": ""
+    },
+    {
+      "id": 32,
+      "nome": "Ponto intermediario CEA",
+      "lat": -19.85909097,
+      "lon": -43.91775683,
+      "tipo": "intermediario",
+      "referencia": ""
+    },
+    {
+      "id": 33,
+      "nome": "Faixa CEA",
+      "lat": -19.85903925,
+      "lon": -43.91759279,
+      "tipo": "faixa_pedestre",
+      "referencia": ""
+    },
+    {
+      "id": 34,
+      "nome": "Faixa CEA 2",
+      "lat": -19.85902308,
+      "lon": -43.91757402,
+      "tipo": "faixa_pedestre",
+      "referencia": ""
+    },
+    {
+      "id": 35,
+      "nome": "Faixa bloco C",
+      "lat": -19.85899265,
+      "lon": -43.91751316,
+      "tipo": "faixa_pedestre",
+      "referencia": ""
+    },
+    {
+      "id": 36,
+      "nome": "Intermediario bloco c",
+      "lat": -19.85900003,
+      "lon": -43.91748064,
+      "tipo": "decisao",
+      "referencia": ""
+    },
+    {
+      "id": 37,
+      "nome": "Bloco C entrada",
+      "lat": -19.8590367,
+      "lon": -43.91741862,
+      "tipo": "destino",
+      "referencia": ""
+    },
+    {
+      "id": 38,
+      "nome": "Ponto intermediario C C",
+      "lat": -19.85895569,
+      "lon": -43.91746849,
+      "tipo": "intermediario",
+      "referencia": ""
+    },
+    {
+      "id": 39,
+      "nome": "bloco C entrada longe",
+      "lat": -19.85878771,
+      "lon": -43.91718384,
+      "tipo": "destino",
+      "referencia": ""
+    },
+    {
+      "id": 40,
+      "nome": "Entrada bloco c",
+      "lat": -19.85880904,
+      "lon": -43.9171716,
+      "tipo": "destino",
+      "referencia": ""
+    }
+  ],
+  "edges": [
+    {
+      "a": 23,
+      "b": 1,
+      "distancia_m": 0.98,
+      "bloqueada": false
+    },
+    {
+      "a": 1,
+      "b": 2,
+      "distancia_m": 3.65,
+      "bloqueada": false
+    },
+    {
+      "a": 2,
+      "b": 3,
+      "distancia_m": 5.99,
+      "bloqueada": false
+    },
+    {
+      "a": 3,
+      "b": 4,
+      "distancia_m": 4.08,
+      "bloqueada": false
+    },
+    {
+      "a": 4,
+      "b": 5,
+      "distancia_m": 38.09,
+      "bloqueada": false
+    },
+    {
+      "a": 5,
+      "b": 6,
+      "distancia_m": 1.82,
+      "bloqueada": false
+    },
+    {
+      "a": 3,
+      "b": 7,
+      "distancia_m": 5.62,
+      "bloqueada": false
+    },
+    {
+      "a": 7,
+      "b": 8,
+      "distancia_m": 2.05,
+      "bloqueada": false
+    },
+    {
+      "a": 8,
+      "b": 15,
+      "distancia_m": 8.24,
+      "bloqueada": false
+    },
+    {
+      "a": 8,
+      "b": 9,
+      "distancia_m": 25.55,
+      "bloqueada": false
+    },
+    {
+      "a": 9,
+      "b": 10,
+      "distancia_m": 34.02,
+      "bloqueada": false
+    },
+    {
+      "a": 10,
+      "b": 11,
+      "distancia_m": 3.89,
+      "bloqueada": false
+    },
+    {
+      "a": 10,
+      "b": 12,
+      "distancia_m": 16.92,
+      "bloqueada": false
+    },
+    {
+      "a": 12,
+      "b": 13,
+      "distancia_m": 12.17,
+      "bloqueada": false
+    },
+    {
+      "a": 13,
+      "b": 14,
+      "distancia_m": 14.51,
+      "bloqueada": false
+    },
+    {
+      "a": 14,
+      "b": 15,
+      "distancia_m": 19.87,
+      "bloqueada": false
+    },
+    {
+      "a": 14,
+      "b": 16,
+      "distancia_m": 18.39,
+      "bloqueada": false
+    },
+    {
+      "a": 16,
+      "b": 17,
+      "distancia_m": 16.46,
+      "bloqueada": false
+    },
+    {
+      "a": 17,
+      "b": 18,
+      "distancia_m": 14.7,
+      "bloqueada": false
+    },
+    {
+      "a": 18,
+      "b": 19,
+      "distancia_m": 10.3,
+      "bloqueada": false
+    },
+    {
+      "a": 19,
+      "b": 20,
+      "distancia_m": 4.72,
+      "bloqueada": false
+    },
+    {
+      "a": 20,
+      "b": 21,
+      "distancia_m": 12.99,
+      "bloqueada": false
+    },
+    {
+      "a": 21,
+      "b": 22,
+      "distancia_m": 23.88,
+      "bloqueada": false
+    },
+    {
+      "a": 22,
+      "b": 23,
+      "distancia_m": 28.86,
+      "bloqueada": false
+    },
+    {
+      "a": 18,
+      "b": 24,
+      "distancia_m": 11.7,
+      "bloqueada": false
+    },
+    {
+      "a": 24,
+      "b": 25,
+      "distancia_m": 12.2,
+      "bloqueada": false
+    },
+    {
+      "a": 25,
+      "b": 26,
+      "distancia_m": 57.74,
+      "bloqueada": false
+    },
+    {
+      "a": 26,
+      "b": 27,
+      "distancia_m": 26.31,
+      "bloqueada": false
+    },
+    {
+      "a": 27,
+      "b": 28,
+      "distancia_m": 4.59,
+      "bloqueada": false
+    },
+    {
+      "a": 27,
+      "b": 29,
+      "distancia_m": 2.75,
+      "bloqueada": false
+    },
+    {
+      "a": 29,
+      "b": 30,
+      "distancia_m": 12.59,
+      "bloqueada": false
+    },
+    {
+      "a": 30,
+      "b": 31,
+      "distancia_m": 8.64,
+      "bloqueada": false
+    },
+    {
+      "a": 31,
+      "b": 32,
+      "distancia_m": 5.42,
+      "bloqueada": false
+    },
+    {
+      "a": 32,
+      "b": 33,
+      "distancia_m": 18.09,
+      "bloqueada": false
+    },
+    {
+      "a": 33,
+      "b": 34,
+      "distancia_m": 2.66,
+      "bloqueada": false
+    },
+    {
+      "a": 34,
+      "b": 35,
+      "distancia_m": 7.21,
+      "bloqueada": false
+    },
+    {
+      "a": 35,
+      "b": 36,
+      "distancia_m": 3.5,
+      "bloqueada": false
+    },
+    {
+      "a": 36,
+      "b": 37,
+      "distancia_m": 7.66,
+      "bloqueada": false
+    },
+    {
+      "a": 36,
+      "b": 38,
+      "distancia_m": 5.09,
+      "bloqueada": false
+    },
+    {
+      "a": 38,
+      "b": 39,
+      "distancia_m": 35.14,
+      "bloqueada": false
+    },
+    {
+      "a": 39,
+      "b": 40,
+      "distancia_m": 2.7,
+      "bloqueada": false
+    }
+  ]
+}
