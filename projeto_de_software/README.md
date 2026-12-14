@@ -24,6 +24,11 @@ representa uma sugestão visual de trajetória, **não aciona motores**.
 - `preview.py`: mostra um vídeo local em velocidade normal com máscaras
   coloridas atualizadas em paralelo; abre pausado para inspecionar o primeiro
   quadro. Usa GPS simulado informado na linha de comando.
+- `rota_preview.py`: replay visual de uma rota completa. Recebe origem e
+  destino, procura vídeos no formato `origem-destino.mp4`, mostra o grafo no
+  canto da tela, instrui o giro para o próximo vértice e confirma cada chegada.
+  Arestas sem vídeo aguardam `distância / velocidade` e mostram que o robô está
+  em movimento sem vídeo.
 
 ## Regras da primeira versão
 
@@ -95,6 +100,25 @@ Teclas: **espaço** reproduz/pausa, **A/D** volta/avança cinco segundos,
 atrasar mais de 0,75 s do vídeo, as máscaras antigas são ocultadas. As cores
 são verde (calçada), azul (via), amarelo (faixa) e roxo (rampa). O áudio não é
 reproduzido nesse visualizador.
+
+### Replay por arestas
+
+Os vídeos podem ficar em qualquer pasta, desde que o nome seja exatamente a
+aresta, por exemplo `1-2.mp4`, `2-3.mp4` e `10-11.mp4`. Para reproduzir a rota
+do nó 1 ao nó 11:
+
+```powershell
+.\.venv312\Scripts\python.exe rota_preview.py `
+  --origem 1 --destino 11 `
+  --videos-dir "C:\caminho\para\teste local\luis" `
+  --device 0
+```
+
+O mapa mostra a rota em verde, o nó atual em amarelo e o próximo em laranja.
+A tecla **espaço** pausa/continua e **Q** encerra. `--velocidade-mps` controla
+apenas a espera dos trechos sem vídeo (padrão: 1 m/s). A reprodução respeita o
+FPS do arquivo; a inferência é assíncrona e usa, por padrão, um quadro a cada
+três (`--infer-stride 3`) para não travar a câmera.
 
 ## Próximas medições de campo
 
