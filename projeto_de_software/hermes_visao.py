@@ -16,7 +16,7 @@ DEFAULT_WEIGHTS = Path(__file__).resolve().parent / "models" / "surface_yolo11s_
 class Superficies:
     labels: np.ndarray  # 0 desconhecido; 1 calçada, 2 via, 3 faixa, 4 rampa
     timestamp_s: float
-    obstaculos: tuple = ()  # detecções separadas; labels de João permanecem intactos
+    obstaculos: tuple = ()
 
 
 class Segmentador:

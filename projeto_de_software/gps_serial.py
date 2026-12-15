@@ -1,8 +1,4 @@
-"""Entrada de GPS NMEA por porta serial.
 
-O modulo nao depende de um fabricante especifico. Ele aceita GGA (preferido,
-pois traz HDOP) e RMC, mantendo o ultimo fix valido recebido.
-"""
 from __future__ import annotations
 
 import math

@@ -1,12 +1,4 @@
-"""Planejamento de rotas do Hermes sobre o grafo do campus.
 
-Uso básico:
-    from hermes_nav import Planejador
-    p = Planejador.de_arquivo("dados/hermes_grafo.json")
-    rota = p.rota(1, 28)          # por id
-    rota = p.rota("EAE", "Biblioteca")  # por trecho do nome
-    print(rota.resumo())
-"""
 from __future__ import annotations
 
 import json
@@ -17,8 +9,7 @@ import networkx as nx
 
 from .geo import diferenca_angular, haversine, manobra, rumo
 
-# Distância máxima (m) entre a posição GPS e o nó mais próximo para
-# considerarmos que o robô está "em cima" do grafo.
+# Distância máxima em metros até o nó inicial.
 TOLERANCIA_INICIO_M = 1.5
 
 
@@ -39,7 +30,7 @@ class Passo:
     lon: float
     distancia_acumulada_m: float
     referencia: str = ""
-    instrucao: str = ""          # o que fazer AO CHEGAR neste nó
+    instrucao: str = ""
     angulo_giro: float | None = None   # quanto girar neste nó: + direita, - esquerda
     rumo_saida: float | None = None    # direção do próximo trecho (0 = norte, 90 = leste)
 
@@ -107,7 +98,6 @@ class Planejador:
     grafo: nx.Graph
     meta: dict = field(default_factory=dict)
 
-    # ------------------------------------------------------------ carga
     @classmethod
     def de_arquivo(cls, caminho: str | Path) -> "Planejador":
         with open(caminho, encoding="utf-8") as f:
@@ -118,21 +108,19 @@ class Planejador:
         g = nx.Graph()
         for n in dados["nodes"]:
             if n.get("ativo", True) is False:
-                continue  # nós desativados (ex.: 43, garagem) ficam fora
+                continue
             g.add_node(n["id"], **n)
         for e in dados["edges"]:
             a, b = e["a"], e["b"]
             if a not in g or b not in g:
                 continue
             na, nb = g.nodes[a], g.nodes[b]
-            # recalcula a distância a partir das coordenadas: assim, mover
-            # um nó no editor nunca deixa o peso da aresta desatualizado
+            # Recalcula o peso quando as coordenadas dos nós mudam.
             dist = haversine(na["lat"], na["lon"], nb["lat"], nb["lon"])
             g.add_edge(a, b, distancia_m=dist, bloqueada=bool(e.get("bloqueada", False)),
                        superficies_permitidas=tuple(e.get("superficies_permitidas", ("sidewalk", "crosswalk", "ramp"))))
         return cls(grafo=g, meta=dados.get("meta", {}))
 
-    # ------------------------------------------------------------ busca de nós
     def resolver(self, ref: int | str) -> int:
         """Aceita id (int ou '28') ou um trecho do nome ('biblioteca')."""
         if isinstance(ref, int) or (isinstance(ref, str) and ref.strip().isdigit()):
@@ -161,7 +149,6 @@ class Planejador:
         d = self.grafo.nodes[melhor]
         return melhor, haversine(lat, lon, d["lat"], d["lon"])
 
-    # ------------------------------------------------------------ rotas
     def rota(self, origem: int | str, destino: int | str, algoritmo: str = "astar") -> Rota:
         o, d = self.resolver(origem), self.resolver(destino)
         return self._rota_ids(o, d, algoritmo)
@@ -231,7 +218,6 @@ class Planejador:
             passos.append(p)
         return passos
 
-    # ------------------------------------------------------------ bloqueios
     def bloquear(self, a: int, b: int) -> None:
         """Marca o trecho a–b como bloqueado (ex.: obra detectada pela câmera)."""
         if not self.grafo.has_edge(a, b):
